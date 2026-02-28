@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, path::PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -43,7 +43,7 @@ pub struct Output {
 pub struct Args {
     /// Path of input file
     #[arg(short, long, value_name = "FILE")]
-    pub input: Option<String>,
+    pub input: Option<PathBuf>,
     // The assignment doesn't specify whether the output should be pretty by
     // default but I assume not
     /// Pretty-print the output
