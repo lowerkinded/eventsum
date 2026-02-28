@@ -37,7 +37,7 @@ struct Output {
     by_level: HashMap<LogLevel, usize>,
     top_users: Vec<TopUser>,
     p95_duration_ms: u32,
-    outlier: LogLine,
+    outlier: Option<LogLine>,
 }
 
 // Short args are a nice addition
@@ -169,7 +169,7 @@ fn top_users(events: &[LogLine], n: usize) -> Vec<TopUser> {
 
 struct DurationStats {
     p95_duration_ms: u32,
-    outlier: LogLine,
+    outlier: Option<LogLine>,
 }
 
 fn duration_stats(events: &[LogLine]) -> DurationStats {
@@ -178,9 +178,17 @@ fn duration_stats(events: &[LogLine]) -> DurationStats {
     events.sort_by(|a, b| Ord::cmp(&a.duration_ms, &b.duration_ms));
 
     let p95_rank = f64::ceil(0.95 * events.len() as f64) as usize;
-    let p95_duration_ms = events[p95_rank - 1].duration_ms;
+    let p95_duration_ms = if p95_rank > 0 {
+        events[p95_rank - 1].duration_ms
+    } else {
+        0
+    };
 
-    let outlier = events.remove(events.len() - 1);
+    let outlier = if !events.is_empty() {
+        Some(events.remove(events.len() - 1))
+    } else {
+        None
+    };
 
     DurationStats {
         p95_duration_ms,
