@@ -52,6 +52,8 @@ struct Args {
     /// Pretty-print the output
     #[arg(short, long)]
     pretty: bool,
+    #[arg(short, long, default_value_t = 3)]
+    top: usize,
 }
 
 struct ParseResult {
@@ -186,7 +188,7 @@ fn main() -> eyre::Result<()> {
         parse_lines(io::stdin().lock())?
     };
     let counts_per_level = counts_per_level(&parse_result.events);
-    let top_users = top_users(&parse_result.events, 3);
+    let top_users = top_users(&parse_result.events, args.top);
     let duration_stats = duration_stats(&parse_result.events);
 
     let output = Output {
