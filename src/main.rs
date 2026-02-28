@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, collections::HashMap, fs, io};
+use std::{cmp::Ordering, collections::HashMap, fs, io, process};
 
 use clap::Parser;
 use eyre::Context;
@@ -97,6 +97,17 @@ fn parse_lines(fd: impl io::BufRead) -> io::Result<ParseResult> {
     })
 }
 
+fn parse_lines_from_args(args: &Args) -> eyre::Result<ParseResult> {
+    if let Some(input) = &args.input {
+        parse_lines(io::BufReader::new(
+            fs::File::open(input).wrap_err("Failed to open input file")?,
+        ))
+        .wrap_err("Failed read input file")
+    } else {
+        parse_lines(io::stdin().lock()).wrap_err("Failed read input file")
+    }
+}
+
 fn counts_per_level(events: &[LogLine]) -> HashMap<LogLevel, usize> {
     // Assignment didn't say whether levels that have a count of 0 need to be
     // listed. If they don't then this initialization stuff wouldn't be needed
@@ -180,12 +191,12 @@ fn duration_stats(events: &[LogLine]) -> DurationStats {
 fn main() -> eyre::Result<()> {
     let args = Args::try_parse().wrap_err("CLI arguments invalid")?;
 
-    let parse_result = if let Some(input) = args.input {
-        parse_lines(io::BufReader::new(
-            fs::File::open(input).wrap_err("Failed to open input file")?,
-        ))?
-    } else {
-        parse_lines(io::stdin().lock())?
+    let parse_result = match parse_lines_from_args(&args) {
+        Ok(x) => x,
+        Err(e) => {
+            eprintln!("{e:#}");
+            process::exit(2);
+        }
     };
     let counts_per_level = counts_per_level(&parse_result.events);
     let top_users = top_users(&parse_result.events, args.top);
