@@ -42,13 +42,14 @@ pub struct Output {
 #[command(version, about, long_about = None)]
 pub struct Args {
     /// Path of input file
-    #[arg(short, long)]
+    #[arg(short, long, value_name = "FILE")]
     pub input: Option<String>,
     // The assignment doesn't specify whether the output should be pretty by
     // default but I assume not
     /// Pretty-print the output
     #[arg(short, long)]
     pub pretty: bool,
-    #[arg(short, long, default_value_t = 3)]
+    /// Max number of top users
+    #[arg(short, long, value_name = "N", default_value_t = 3)]
     pub top: usize,
 }

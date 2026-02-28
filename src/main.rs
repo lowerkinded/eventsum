@@ -5,10 +5,9 @@ mod stats;
 use std::process;
 
 use clap::Parser;
-use eyre::Context;
 
 fn main() -> eyre::Result<()> {
-    let args = model::Args::try_parse().wrap_err("CLI arguments invalid")?;
+    let args = model::Args::parse();
 
     let parse_result = match parsing::parse_lines_from_args(&args) {
         Ok(x) => x,
